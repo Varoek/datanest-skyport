@@ -4,6 +4,8 @@
 
 ![Datanest Skyport](docs/screenshot.jpg)
 
+> **Status:** running daily on my homelab (Proxmox, Docker, Pi-hole live data). The "real events" layer (LTE storm, blocked-domain log, Job Radar finds, disk cargo) is in this repo and tested against mocks, but not yet deployed on my own server.
+
 > A container crashes → its bot falls asleep and the repair drone flies over. Pi-hole blocks a tracker → the gunner shoots down an ad-drone and the real domain appears in the port log. The LTE link degrades → a storm rolls in and airships stop arriving.
 
 ## What you're looking at
