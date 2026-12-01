@@ -1,0 +1,54 @@
+name: skyport
+
+services:
+  socket-proxy:
+    image: tecnativa/docker-socket-proxy:latest
+    container_name: skyport_socket_proxy
+    restart: unless-stopped
+    environment:
+      CONTAINERS: 1   # allow GET /containers/* (list, inspect, stats)
+      INFO: 1         # GET /info (Homarr asks for it)
+      POST: 0         # deny every write (start/stop/exec/delete)
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - skyport-internal
+    cpus: 0.10
+    mem_limit: 64m
+
+  api:
+    build: .
+    image: skyport-api:2
+    container_name: skyport_api
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DOCKER_URL: http://socket-proxy:2375
+    volumes:
+      - ../web:/srv/web:ro                        # the scene (web/index.html)
+      - /mnt/wd-ssd/jobradar/data:/jobradar:ro   # read-only; skyport only counts YOUR profile's matches
+    extra_hosts:
+      - "proxmox.datanest.my.id:192.168.1.105"
+    depends_on:
+      - socket-proxy
+    networks:
+      - skyport-internal
+      - proxy-net                 # npm -> api, api -> lteblackbox:8000/metrics
+      - lteblackbox_monitoring    # api -> prometheus:9090 (disk usage from node-exporter)
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    cpus: 0.25
+    mem_limit: 128m
+
+networks:
+  skyport-internal:
+    internal: true
+  proxy-net:
+    external: true
+  lteblackbox_monitoring:
+    external: true
