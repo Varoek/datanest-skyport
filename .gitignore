@@ -1,0 +1,10 @@
+# secrets: never commit
+.env
+*.env
+!.env.example
+# runtime
+__pycache__/
+*.pyc
+*.db
+*.sqlite*
+web/*.bak
